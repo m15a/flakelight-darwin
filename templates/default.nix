@@ -1,3 +1,7 @@
+# flakelight -- A Darwin module for flakelight
+# Copyright (C) 2024 Calum MacRae <hi@cmacr.ae>
+# SPDX-License-Identifier: MIT
+
 rec {
   default = basic;
   basic = {
