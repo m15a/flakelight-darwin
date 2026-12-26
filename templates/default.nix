@@ -1,5 +1,6 @@
 # flakelight -- A Darwin module for flakelight
 # Copyright (C) 2024 Calum MacRae <hi@cmacr.ae>
+# Copyright (C) 2026 NACAMURA Mitsuhiro <m15@m15a.dev>
 # SPDX-License-Identifier: MIT
 
 rec {
