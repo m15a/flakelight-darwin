@@ -1,31 +1,29 @@
-name: Update flake inputs
+name: Update
 
 on:
   schedule:
     - cron: "0 12 ? * TUE"
   workflow_dispatch:
 
-permissions:
-  contents: write
-
 jobs:
-  update-inputs:
-    name: Update flake inputs
+  update:
     runs-on: macos-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v7
       - uses: cachix/install-nix-action@v32
-      - name: Configure git
-        run: |
+      - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-      - run: nix flake update --commit-lock-file
-      - run: nix flake check --all-systems
-      - run: nix eval .#tests
       - run: |
-          nix flake check ./templates/basic --all-systems \
-            --override-input flakelight-darwin .
+          prev_head="$(git rev-parse HEAD)"
+          nix flake update --commit-lock-file
+          if [ "$(git rev-parse HEAD)" != "$prev_head" ]; then
+            nix flake check --all-systems
+            nix eval .#tests
+            nix flake check --all-systems --override-input flakelight-darwin . ./templates/basic
+            nix flake check --all-systems --override-input flakelight-darwin . ./templates/autoload
+          fi
       - run: |
-          nix flake check ./templates/autoload --all-systems \
-            --override-input flakelight-darwin .
-      - run: git push
+          git push

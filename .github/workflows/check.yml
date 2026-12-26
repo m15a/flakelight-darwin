@@ -1,26 +1,22 @@
-name: Check flake
+name: Check
 
 on:
   push:
-    branches:
-      - main
+    branches: [main]
   pull_request:
-    branches:
-      - main
+    branches: [main]
 
 jobs:
   check:
-    name: Check flake
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v7
       - uses: cachix/install-nix-action@v32
-      - run: nix flake check --all-systems
-      - run: nix eval .#tests
       - run: |
-          nix flake check ./templates/basic --all-systems \
-            --override-input flakelight-darwin .
+          nix flake check --all-systems
       - run: |
-          nix flake check ./templates/autoload --all-systems \
-            --override-input flakelight-darwin .
-          
+          nix eval .#tests
+      - run: |
+          nix flake check --all-systems --override-input flakelight-darwin . ./templates/basic
+      - run: |
+          nix flake check --all-systems --override-input flakelight-darwin . ./templates/autoload
