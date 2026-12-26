@@ -15,8 +15,6 @@ jobs:
       - run: |
           nix flake check --all-systems
       - run: |
-          nix eval .#tests
-      - run: |
           nix flake check --all-systems --override-input flakelight-darwin . ./templates/basic
       - run: |
           nix flake check --all-systems --override-input flakelight-darwin . ./templates/autoload

@@ -14,7 +14,12 @@
   };
 
   outputs =
-    { flakelight, nix-darwin, ... }@inputs:
+    {
+      self,
+      flakelight,
+      nix-darwin,
+      ...
+    }:
     flakelight ./. {
       systems = [ "aarch64-darwin" ];
       imports = [ flakelight.flakelightModules.extendFlakelight ];
@@ -27,7 +32,15 @@
         inputs.nix-darwin = lib.mkDefault nix-darwin;
         systems = lib.mkDefault [ "aarch64-darwin" ];
       };
-
-      outputs.tests = import ./tests inputs;
+      checks =
+        { lib, pkgs, ... }:
+        import ./tests {
+          inherit
+            self
+            lib
+            pkgs
+            nix-darwin
+            ;
+        };
     };
 }

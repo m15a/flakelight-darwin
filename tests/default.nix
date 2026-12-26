@@ -2,42 +2,47 @@
 # Copyright (C) 2024 Calum MacRae <hi@cmacr.ae>
 # SPDX-License-Identifier: MIT
 
-{ self, nix-darwin, ... }:
-let
-  flakelight-darwin = self;
-  test =
-    flake: test:
-    assert test flake;
-    true;
-  inherit (self.inputs.flakelight.inputs) nixpkgs;
-  inherit (nixpkgs) lib;
-in
 {
-  call-flakelight-darwin = test (flakelight-darwin ./empty { outputs.test = true; }) (f: f.test);
+  self,
+  lib,
+  pkgs,
+  nix-darwin,
+}:
+let
+  inherit (pkgs.stdenv.hostPlatform) system;
+  eval = f: f.formatter.${system}.drvPath != null && f.checks.${system}.formatting.drvPath != null;
+  check = name: test: root: {
+    inherit name;
+    value =
+      assert lib.assertMsg ((f: eval f && test f) (self ./empty root)) "Test failed: ${name}";
+      "";
+  };
 
-  darwinConfigurations = test (flakelight-darwin ./empty (
+  hasTopLevel = hostname: f: f ? darwinConfigurations.${hostname}.config.system.build.toplevel;
+in
+
+builtins.listToAttrs [
+  (check "call-flakelight-darwin" (f: f.test) { outputs.test = true; })
+
+  (check "darwin-configurations" (hasTopLevel "test") (
     { lib, ... }: {
       darwinConfigurations.test = {
         system = "aarch64-darwin";
         modules = [ { system.stateVersion = 6; } ];
       };
     }
-  )) (f: f ? darwinConfigurations.test.config.system.build.toplevel);
+  ))
 
-  darwinConfigurationsManual = test (flakelight-darwin ./empty (
+  (check "darwin-configurations-manual" (hasTopLevel "test") (
     { lib, ... }: {
       darwinConfigurations.test = nix-darwin.lib.darwinSystem {
         system = "aarch64-darwin";
         modules = [ { system.stateVersion = 6; } ];
       };
     }
-  )) (f: f ? darwinConfigurations.test.config.system.build.toplevel);
+  ))
 
-  darwinModule = test (flakelight-darwin ./empty { darwinModule = _: { }; }) (
-    f: f ? darwinModules.default
-  );
+  (check "darwin-module" (f: f ? darwinModules.default) { darwinModule = _: { }; })
 
-  darwinModules = test (flakelight-darwin ./empty { darwinModules.test = _: { }; }) (
-    f: f ? darwinModules.test
-  );
-}
+  (check "darwin-modules" (f: f ? darwinModules.test) { darwinModules.test = _: { }; })
+]
