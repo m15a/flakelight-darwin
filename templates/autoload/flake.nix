@@ -1,7 +1,7 @@
 {
   inputs = {
     flakelight.url = "github:nix-community/flakelight";
-    flakelight-darwin.url = "github:cmacrae/flakelight-darwin";
+    flakelight-darwin.url = "github:m15a/flakelight-darwin";
   };
   outputs =
     { flakelight, flakelight-darwin, ... }@inputs:

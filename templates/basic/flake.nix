@@ -1,12 +1,9 @@
 {
-  inputs = {
-    flakelight.url = "github:nix-community/flakelight";
-    flakelight-darwin.url = "github:cmacrae/flakelight-darwin";
-  };
+  inputs.flakelight-darwin.url = "github:m15a/flakelight-darwin";
+
   outputs =
-    { flakelight, flakelight-darwin, ... }:
-    flakelight ./. {
-      imports = [ flakelight-darwin.flakelightModules.default ];
+    { flakelight-darwin, ... }:
+    flakelight-darwin ./. {
       darwinConfigurations.example = {
         system = "aarch64-darwin";
         modules = [ { system.stateVersion = 6; } ];
