@@ -16,6 +16,7 @@
   outputs =
     { flakelight, nix-darwin, ... }@inputs:
     flakelight ./. {
+      systems = [ "aarch64-darwin" ];
       imports = [ flakelight.flakelightModules.extendFlakelight ];
       templates = import ./templates;
       flakelightModule = { lib, ... }: {
