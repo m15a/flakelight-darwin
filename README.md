@@ -1,10 +1,5 @@
 # flakelight-darwin
 
-A [nix-darwin] module for [flakelight].
-Originally created by [@cmacrae], updated by [@gkze] and [@m15a].
-
-## About
-
 This module integrates [nix-darwin] into your [flakelight] project.
 Similarly to `nixosConfigurations` and `nixosModules` available in
 flakelight, you can configure `darwinConfigurations` and `darwinModules` on
@@ -139,9 +134,11 @@ An example with [flakelight-treefmt]:
 }
 ```
 
-## License
+## License and Acknowledgements
 
 [The MIT License](LICENCE).
+
+Originally created by [@cmacrae], updated by [@gkze] and [@m15a].
 
 [@cmacrae]: https://github.com/cmacrae
 [@gkze]: https://github.com/gkze
