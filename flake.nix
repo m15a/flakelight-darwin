@@ -15,13 +15,14 @@
   };
 
   outputs =
-    {
+    inputs@{
       self,
       flakelight,
       nix-darwin,
       ...
     }:
     flakelight ./. {
+      inherit inputs;
       systems = [ "aarch64-darwin" ];
       imports = [ flakelight.flakelightModules.extendFlakelight ];
       templates = import ./templates;
